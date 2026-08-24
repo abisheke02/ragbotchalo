@@ -1,0 +1,92 @@
+# ─────────────────────────────────────────────────────────
+# RAG Chatbot Service Configuration — TEMPLATE
+# Copy this file to config.yaml and fill in real secret values.
+# config.yaml itself is gitignored and must never be committed.
+# ─────────────────────────────────────────────────────────
+
+server:
+  host: "0.0.0.0"
+  port: 8000
+  api_key: "REPLACE_WITH_PARENT_CHAT_API_KEY"    # Parent-chat dev/testing key — no longer unlocks admin endpoints
+  admin_api_key: "REPLACE_WITH_ADMIN_API_KEY"    # Admin-only key, separate from the parent key above
+
+# llama.cpp server endpoints
+models:
+  embedding_url: "http://localhost:8080/v1/embeddings"  # llama-cpp-python server path (Ubuntu/WSL); was /embedding for llama-server.exe
+  llm_url: "http://localhost:11435/v1/chat/completions"
+
+# RAG settings
+rag:
+  chunk_size: 1000
+  chunk_overlap: 100
+  top_k: 8
+  max_history: 5
+  min_similarity: 0.1
+  temperature: 0.2
+  max_tokens: 2048
+  session_ttl_hours: 24  # Chat sessions expire after this many hours of inactivity (0 = never expire)
+  max_input_words: 100  # Reject questions longer than this many words
+  current_academic_year: "2026-2027"  # Assistant only answers about this academic year
+
+# Document watcher
+watcher:
+  scan_interval_seconds: 300  # 5 minutes
+
+# CORS
+cors:
+  allowed_origins:
+    - "https://chaloschools.in"
+    - "http://localhost:3000"
+    - "http://localhost:5173"
+    - "http://localhost:8000"
+    - "null"
+
+# Multi-tenant schools
+schools:
+  SCH001:
+    name: "PLG1"
+    docs_folder:
+      windows: "D:/school-docs/SCH001"
+      linux: "/opt/school-docs/SCH001"
+    primary_color: "#1a5276"
+    fallback_message: "I do not have an answer to this question. Please contact the school for further information."
+  SCH002:
+    name: "PLG"
+    docs_folder:
+      windows: "D:/school-docs/SCH002"
+      linux: "/opt/school-docs/SCH002"
+    primary_color: "#28a745"
+    fallback_message: "I do not have an answer to this question. Please contact the school for further information."
+  SCH003:
+    name: "SMHS"
+    docs_folder:
+      windows: "D:/school-docs/SCH003"
+      linux: "/opt/school-docs/SCH003"
+    primary_color: "#dc3545"
+    fallback_message: "I do not have an answer to this question. Please contact the school for further information."
+
+# ERP Integration (for per-ward document scoping)
+erp:
+  base_url: ""  # e.g., "https://api.chaloschools.in" — leave empty to disable
+  documents_endpoint: "/api/student/{student_id}/documents"  # Returns list of allowed filenames
+  circulars_endpoint: "/api/school/{school_id}/circulars"  # Returns list of circular objects
+  homework_endpoint: "/api/school/{school_id}/homework"  # Returns list of homework objects
+  sync_interval_minutes: 10  # How often to pull circulars/homework from ERP
+  timeout_seconds: 5
+  cache_ttl_minutes: 10  # Cache ERP response per student for this long
+
+# JWT
+jwt:
+  secret: "REPLACE_WITH_REAL_ERP_SIGNING_SECRET"  # Must match the ERP's signing secret — cannot be chosen unilaterally
+  algorithm: "HS256"  # HS256 (shared secret) or RS256 (public key)
+
+# Email Alerts (unanswered questions sent to admin)
+email_alerts:
+  enabled: false  # Set to true once SMTP details are configured
+  smtp_host: "smtp.gmail.com"  # Gmail, Outlook, or any SMTP
+  smtp_port: 587
+  smtp_user: ""  # Your email login
+  smtp_password: ""  # App password (not regular password for Gmail)
+  sender_email: ""  # e.g., "chatbot@chaloschools.in"
+  recipient_emails:  # List of emails to receive alerts
+    - ""  # e.g., "admin@chaloschools.in"

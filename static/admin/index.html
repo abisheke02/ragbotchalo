@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chalo Schools — Chatbot Admin</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --primary: #1a5276;
+  --primary-light: #2980b9;
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --text: #1a1a2e;
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+  --success: #22c55e;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+}
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+/* Login */
+.login-page { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+.login-box { background: var(--card); border-radius: 16px; padding: 40px; box-shadow: 0 4px 24px rgba(0,0,0,0.08); width: 360px; }
+.login-box h1 { font-size: 20px; margin-bottom: 6px; color: var(--primary); }
+.login-box p { font-size: 13px; color: var(--text-muted); margin-bottom: 24px; }
+.login-box label { font-size: 12px; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 4px; }
+.login-box input, .login-box select { width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; margin-bottom: 16px; }
+.login-box input:focus, .login-box select:focus { outline: none; border-color: var(--primary); }
+.login-box button { width: 100%; padding: 12px; background: var(--primary); color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.login-box button:hover { background: var(--primary-light); }
+.login-error { color: var(--danger); font-size: 12px; margin-bottom: 12px; display: none; }
+
+/* Layout */
+.app { display: none; }
+.topbar { background: var(--primary); color: white; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; }
+.topbar h1 { font-size: 16px; font-weight: 600; }
+.topbar .school-badge { background: rgba(255,255,255,0.15); padding: 4px 12px; border-radius: 20px; font-size: 12px; }
+.topbar .logout-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.3); color: white; padding: 6px 14px; border-radius: 6px; font-size: 12px; cursor: pointer; }
+.topbar .logout-btn:hover { background: rgba(255,255,255,0.2); }
+
+.main { display: flex; min-height: calc(100vh - 52px); }
+.sidebar { width: 200px; background: var(--card); border-right: 1px solid var(--border); padding: 16px 0; }
+.sidebar a { display: flex; align-items: center; gap: 8px; padding: 10px 20px; font-size: 13px; color: var(--text-muted); text-decoration: none; transition: all 0.15s; }
+.sidebar a:hover { background: #f1f5f9; color: var(--text); }
+.sidebar a.active { background: #eff6ff; color: var(--primary); font-weight: 600; border-right: 3px solid var(--primary); }
+.sidebar a .icon { font-size: 16px; }
+
+.content { flex: 1; padding: 24px; overflow-y: auto; }
+
+/* Cards */
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.stat-card { background: var(--card); border-radius: 12px; padding: 20px; border: 1px solid var(--border); }
+.stat-card .label { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+.stat-card .value { font-size: 28px; font-weight: 700; color: var(--primary); }
+.stat-card .sub { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+/* Tables */
+.data-table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+.data-table th { background: #f8fafc; padding: 12px 16px; font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--text-muted); text-align: left; border-bottom: 1px solid var(--border); }
+.data-table td { padding: 12px 16px; font-size: 13px; border-bottom: 1px solid var(--border); }
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: #f8fafc; }
+
+/* Buttons */
+.btn { padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer; border: none; transition: all 0.15s; }
+.btn-primary { background: var(--primary); color: white; }
+.btn-primary:hover { background: var(--primary-light); }
+.btn-danger { background: var(--danger); color: white; }
+.btn-danger:hover { opacity: 0.9; }
+.btn-sm { padding: 5px 10px; font-size: 11px; }
+
+/* Forms */
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
+.form-group input, .form-group textarea, .form-group select { width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; }
+.form-group textarea { resize: vertical; min-height: 80px; font-family: inherit; }
+.form-group input:focus, .form-group textarea:focus { outline: none; border-color: var(--primary); }
+
+/* Modal */
+.modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.4); display: none; align-items: center; justify-content: center; z-index: 1000; }
+.modal-overlay.show { display: flex; }
+.modal { background: var(--card); border-radius: 16px; padding: 24px; width: 480px; max-width: 90vw; max-height: 80vh; overflow-y: auto; }
+.modal h2 { font-size: 18px; margin-bottom: 16px; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+
+/* Section header */
+.section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.section-header h2 { font-size: 18px; }
+
+/* Badge */
+.badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+.badge-green { background: #dcfce7; color: #166534; }
+.badge-blue { background: #dbeafe; color: #1e40af; }
+.badge-gray { background: #f1f5f9; color: #475569; }
+
+/* Empty state */
+.empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); }
+.empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+.empty-state p { font-size: 14px; }
+</style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div class="login-page" id="loginPage">
+  <div class="login-box">
+    <h1>🏫 Chatbot Admin</h1>
+    <p>Manage FAQs, view analytics, and configure your school's chatbot.</p>
+    <div class="login-error" id="loginError">Invalid API key</div>
+    <label>School</label>
+    <select id="loginSchool">
+      <option value="SCH001">SCH001 — PLG1</option>
+      <option value="SCH002">SCH002 — PLG</option>
+      <option value="SCH003">SCH003 — SMHS</option>
+    </select>
+    <label>Admin API Key</label>
+    <input type="password" id="loginKey" placeholder="Enter admin API key">
+    <button onclick="doLogin()">Sign In</button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div class="app" id="app">
+  <div class="topbar">
+    <h1>🏫 Chatbot Admin</h1>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <span class="school-badge" id="schoolBadge">SCH001</span>
+      <button class="logout-btn" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="sidebar">
+      <a href="#" class="active" data-page="dashboard"><span class="icon">📊</span> Dashboard</a>
+      <a href="#" data-page="faqs"><span class="icon">❓</span> FAQs</a>
+      <a href="#" data-page="analytics"><span class="icon">📈</span> Analytics</a>
+      <a href="#" data-page="documents"><span class="icon">📄</span> Documents</a>
+      <a href="#" data-page="audit"><span class="icon">📋</span> Audit Log</a>
+      <a href="#" data-page="feedback"><span class="icon">👍</span> Feedback</a>
+      <a href="#" data-page="settings"><span class="icon">⚙️</span> Settings</a>
+    </div>
+
+    <div class="content" id="content">
+      <!-- Dynamic content loaded here -->
+    </div>
+  </div>
+</div>
+
+<!-- ADD FAQ MODAL -->
+<div class="modal-overlay" id="faqModal">
+  <div class="modal">
+    <h2 id="faqModalTitle">Add FAQ</h2>
+    <div class="form-group">
+      <label>Question (what parents might ask)</label>
+      <input type="text" id="faqQuestion" placeholder="e.g., When does summer vacation start?">
+    </div>
+    <div class="form-group">
+      <label>Answer (the response chatbot should give)</label>
+      <textarea id="faqAnswer" placeholder="e.g., Summer vacation starts from May 1st and school reopens on June 15th."></textarea>
+    </div>
+    <div class="form-group">
+      <label>Category (optional)</label>
+      <select id="faqCategory">
+        <option value="">General</option>
+        <option value="fees">Fees</option>
+        <option value="holidays">Holidays & Vacations</option>
+        <option value="exams">Exams & Assessments</option>
+        <option value="transport">Transport</option>
+        <option value="admissions">Admissions</option>
+        <option value="rules">Rules & Policies</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" style="background:#e2e8f0;color:#475569;" onclick="closeFaqModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveFaq()">Save FAQ</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="autoFaqModal">
+  <div class="modal">
+    <h2 id="autoFaqModalTitle">Edit Auto-Generated FAQ</h2>
+    <div class="form-group">
+      <label>Question</label>
+      <input type="text" id="autoFaqQuestion" placeholder="Question text">
+    </div>
+    <div class="form-group">
+      <label>Answer</label>
+      <textarea id="autoFaqAnswer" placeholder="Answer text"></textarea>
+    </div>
+    <div class="form-group">
+      <label>Category</label>
+      <select id="autoFaqCategory">
+        <option value="general">General</option>
+        <option value="fees">Fees</option>
+        <option value="holidays">Holidays & Vacations</option>
+        <option value="exams">Exams & Assessments</option>
+        <option value="transport">Transport</option>
+        <option value="admissions">Admissions</option>
+        <option value="rules">Rules & Policies</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Classes (comma-separated, or "all")</label>
+      <input type="text" id="autoFaqClasses" placeholder='e.g., 5, 6, 7 or all'>
+    </div>
+    <div class="form-group">
+      <label>Expires on (leave empty = never expires)</label>
+      <input type="date" id="autoFaqExpires">
+    </div>
+    <div class="modal-actions">
+      <button class="btn" style="background:#e2e8f0;color:#475569;" onclick="closeAutoFaqModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveAutoFaq()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── State ────────────────────────────────────────────────────
+const API_URL = window.location.origin;
+let apiKey = '';
+let schoolId = '';
+let currentPage = 'dashboard';
+let editingFaqId = null;
+
+// ─── Login/Logout ─────────────────────────────────────────────
+async function loadSchools() {
+  // Fetch available schools (try the static config approach)
+  const select = document.getElementById('loginSchool');
+  try {
+    // We'll populate from a simple endpoint
+    const stored = localStorage.getItem('chatbot_admin_schools');
+    if (stored) {
+      JSON.parse(stored).forEach(s => {
+        select.innerHTML += `<option value="${s.id}">${s.id} — ${s.name}</option>`;
+      });
+      return;
+    }
+  } catch(e) {}
+  
+  // Default fallback
+  select.innerHTML = `
+    <option value="SCH001">SCH001 — PLG1</option>
+    <option value="SCH002">SCH002 — PLG</option>
+    <option value="SCH003">SCH003 — SMHS</option>
+  `;
+}
+
+async function doLogin() {
+  apiKey = document.getElementById('loginKey').value.trim();
+  schoolId = document.getElementById('loginSchool').value;
+  
+  if (!apiKey) {
+    showLoginError('Please enter the admin API key.');
+    return;
+  }
+  
+  // Verify by calling a protected endpoint
+  try {
+    const res = await fetch(`${API_URL}/admin/health`, {
+      headers: { 'X-API-Key': apiKey }
+    });
+    if (!res.ok) throw new Error('Invalid key');
+    
+    // Success
+    localStorage.setItem('chatbot_admin_key', apiKey);
+    localStorage.setItem('chatbot_admin_school', schoolId);
+    showApp();
+  } catch(e) {
+    showLoginError('Invalid API key. Please check and try again.');
+  }
+}
+
+function doLogout() {
+  localStorage.removeItem('chatbot_admin_key');
+  localStorage.removeItem('chatbot_admin_school');
+  apiKey = '';
+  schoolId = '';
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('loginPage').style.display = 'flex';
+}
+
+function showLoginError(msg) {
+  const el = document.getElementById('loginError');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+function showApp() {
+  document.getElementById('loginPage').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('schoolBadge').textContent = schoolId;
+  navigateTo('dashboard');
+}
+
+// ─── Navigation ───────────────────────────────────────────────
+document.querySelectorAll('.sidebar a').forEach(link => {
+  link.addEventListener('click', (e) => {
+    e.preventDefault();
+    navigateTo(link.dataset.page);
+  });
+});
+
+function navigateTo(page) {
+  currentPage = page;
+  document.querySelectorAll('.sidebar a').forEach(a => a.classList.remove('active'));
+  document.querySelector(`.sidebar a[data-page="${page}"]`)?.classList.add('active');
+  loadPage(page);
+}
+
+async function loadPage(page) {
+  const content = document.getElementById('content');
+  switch(page) {
+    case 'dashboard': await renderDashboard(content); break;
+    case 'faqs': await renderFAQs(content); break;
+    case 'analytics': await renderAnalytics(content); break;
+    case 'documents': await renderDocuments(content); break;
+    case 'audit': await renderAudit(content); break;
+    case 'feedback': await renderFeedback(content); break;
+    case 'settings': renderSettings(content); break;
+  }
+}
+
+// ─── API Helper ───────────────────────────────────────────────
+async function api(path, options = {}) {
+  const res = await fetch(`${API_URL}${path}`, {
+    ...options,
+    headers: {
+      'X-API-Key': apiKey,
+      'Content-Type': 'application/json',
+      ...(options.headers || {})
+    }
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || `HTTP ${res.status}`);
+  }
+  return res.json();
+}
+
+// ─── Dashboard ────────────────────────────────────────────────
+async function renderDashboard(el) {
+  el.innerHTML = '<p style="color:#999;">Loading dashboard...</p>';
+  try {
+    const [analytics, health, faqStats] = await Promise.all([
+      api(`/admin/analytics/${schoolId}?days=7`),
+      api('/admin/health'),
+      api(`/admin/faq/${schoolId}`)
+    ]);
+    
+    el.innerHTML = `
+      <h2 style="margin-bottom:20px;">Dashboard</h2>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="label">Questions This Week</div>
+          <div class="value">${analytics.conversations?.total_queries || 0}</div>
+          <div class="sub">Last 7 days</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Unique Sessions</div>
+          <div class="value">${analytics.conversations?.unique_sessions || 0}</div>
+          <div class="sub">Last 7 days</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">FAQ Cache Entries</div>
+          <div class="value">${analytics.faq_cache?.total_entries || 0}</div>
+          <div class="sub">${analytics.faq_cache?.admin_faqs || 0} admin + ${analytics.faq_cache?.auto_cached || 0} auto</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Cache Hits</div>
+          <div class="value">${analytics.faq_cache?.total_hits || 0}</div>
+          <div class="sub">Questions answered instantly</div>
+        </div>
+      </div>
+      <div class="section-header">
+        <h2>Recent Activity</h2>
+        <button class="btn btn-primary btn-sm" onclick="navigateTo('analytics')">View Details →</button>
+      </div>
+    `;
+  } catch(e) {
+    el.innerHTML = `<div class="empty-state"><div class="icon">⚠️</div><p>Error loading dashboard: ${e.message}</p></div>`;
+  }
+}
+
+// ─── FAQs ─────────────────────────────────────────────────────
+async function renderFAQs(el) {
+  el.innerHTML = '<p style="color:#999;">Loading FAQs...</p>';
+  try {
+    const data = await api(`/admin/faq/${schoolId}`);
+    const faqs = data.faqs || [];
+    
+    let tableRows = '';
+    if (faqs.length === 0) {
+      tableRows = `<tr><td colspan="5" style="text-align:center;padding:40px;color:#999;">
+        No FAQs yet. Add seasonal questions like "When is summer vacation?" to give parents instant answers.
+      </td></tr>`;
+    } else {
+      faqs.forEach(f => {
+        tableRows += `<tr>
+          <td style="max-width:250px;">${escHtml(f.question)}</td>
+          <td style="max-width:300px;color:#555;">${escHtml(f.answer).substring(0, 80)}${f.answer.length > 80 ? '...' : ''}</td>
+          <td><span class="badge ${f.is_admin_managed ? 'badge-blue' : 'badge-gray'}">${f.is_admin_managed ? 'Admin' : 'Auto'}</span></td>
+          <td>${f.hit_count}</td>
+          <td>
+            <button class="btn btn-sm btn-primary" onclick="editFaq(${f.id}, '${escHtml(f.question).replace(/'/g,"\\'")}', '${escHtml(f.answer).replace(/'/g,"\\'")}', '${f.category || ''}')">Edit</button> <button class="btn btn-sm btn-danger" onclick="deleteFaq(${f.id})">Delete</button>
+          </td>
+        </tr>`;
+      });
+    }
+    
+    el.innerHTML = `
+      <div class="section-header">
+        <h2>FAQs <span style="font-size:13px;color:#999;font-weight:400;">(${faqs.length})</span></h2>
+        <div style="display:flex;gap:8px;"><button class="btn btn-primary" onclick="openAddFaqModal()">+ Add FAQ</button><button class="btn btn-primary" style="background:#22c55e;" onclick="exportFaqs()">⬇ Export Excel</button><button class="btn btn-primary" style="background:#f59e0b;" onclick="document.getElementById('importFile').click()">⬆ Import Excel</button><input type="file" id="importFile" accept=".xlsx" style="display:none;" onchange="importFaqs(this)"></div>
+      </div>
+      <p style="font-size:13px;color:#666;margin-bottom:16px;">
+        Add common questions and their answers here. The chatbot will answer these instantly without using AI — much faster for parents.
+        Great for seasonal questions like holidays, exam dates, fee deadlines.
+      </p>
+      <table class="data-table">
+        <thead><tr><th>Question</th><th>Answer</th><th>Type</th><th>Hits</th><th>Actions</th></tr></thead>
+        <tbody>${tableRows}</tbody>
+      </table>
+
+      <h2 style="margin-top:32px;">🤖 Auto-Generated FAQs <span style="font-size:13px;color:#999;font-weight:400;">(from documents)</span></h2>
+      <p style="font-size:13px;color:#666;margin-bottom:16px;">These are automatically generated when documents are ingested. Parents see them as quick-action buttons, filtered by their class. You can edit or delete them.</p>
+      <div id="autoFaqsContainer"><p style="color:#999;">Loading...</p></div>
+    `;
+    loadAutoFaqs();
+  } catch(e) {
+    el.innerHTML = `<div class="empty-state"><div class="icon">⚠️</div><p>Error: ${e.message}</p></div>`;
+  }
+}
+
+function openAddFaqModal() {
+  editingFaqId = null;
+  document.getElementById('faqModalTitle').textContent = 'Add FAQ';
+  document.getElementById('faqQuestion').value = '';
+  document.getElementById('faqAnswer').value = '';
+  document.getElementById('faqCategory').value = '';
+  document.getElementById('faqModal').classList.add('show');
+}
+
+function editFaq(id, question, answer, category) {
+  editingFaqId = id;
+  document.getElementById('faqModalTitle').textContent = 'Edit FAQ';
+  document.getElementById('faqQuestion').value = question;
+  document.getElementById('faqAnswer').value = answer;
+  document.getElementById('faqCategory').value = category || '';
+  document.getElementById('faqModal').classList.add('show');
+}
+
+function closeFaqModal() {
+  document.getElementById('faqModal').classList.remove('show');
+}
+
+async function saveFaq() {
+  const question = document.getElementById('faqQuestion').value.trim();
+  const answer = document.getElementById('faqAnswer').value.trim();
+  const category = document.getElementById('faqCategory').value;
+  
+  if (!question || !answer) { alert('Please fill in both question and answer.'); return; }
+  
+  try {
+    if (editingFaqId) {
+      // Update existing FAQ
+      await api(`/admin/faq/${editingFaqId}`, {
+        method: 'PUT',
+        body: JSON.stringify({ question, answer, category })
+      });
+    } else {
+      // Create new FAQ
+      await api('/admin/faq', {
+        method: 'POST',
+        body: JSON.stringify({ question, answer, school_id: schoolId, category })
+      });
+    }
+    closeFaqModal();
+    navigateTo('faqs');
+  } catch(e) {
+    alert('Error saving FAQ: ' + e.message);
+  }
+}
+
+async function deleteFaq(id) {
+  if (!confirm('Delete this FAQ?')) return;
+  try {
+    await api(`/admin/faq/${id}`, { method: 'DELETE' });
+    navigateTo('faqs');
+  } catch(e) {
+    alert('Error: ' + e.message);
+  }
+}
+
+// ─── Auto-Generated FAQs ─────────────────────────────────────
+async function loadAutoFaqs() {
+  const container = document.getElementById('autoFaqsContainer');
+  try {
+    const data = await api(`/admin/auto-faqs/${schoolId}`);
+    const faqs = data.auto_faqs || [];
+
+    if (faqs.length === 0) {
+      container.innerHTML = `<p style="color:#999;font-size:13px;">No auto-generated FAQs yet. They are created when documents are ingested — try clicking "Rescan Folder" on the Documents page.</p>`;
+      return;
+    }
+
+    window._autoFaqs = faqs;  // Store for edit lookup
+    let rows = faqs.map(f => `<tr>
+      <td style="max-width:250px;">${escHtml(f.question)}</td>
+      <td style="max-width:250px;color:#555;">${escHtml(f.answer).substring(0, 80)}${f.answer.length > 80 ? '...' : ''}</td>
+      <td><span class="badge badge-gray">${f.category || 'general'}</span></td>
+      <td style="font-size:11px;color:#999;">${f.source_file || ''}</td>
+      <td style="font-size:11px;">${f.classes || '["all"]'}</td>
+      <td style="font-size:11px;">${f.expires_at ? (f.expires_at < new Date().toISOString().slice(0,10) ? '<span class="badge" style="background:#fee2e2;color:#dc2626;">Expired</span> ' + f.expires_at : f.expires_at) : '<span style="color:#999;">Never</span>'}</td>
+      <td>
+        <button class="btn btn-sm btn-primary" onclick="editAutoFaqById(${f.id})">Edit</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteAutoFaq(${f.id})">Delete</button>
+      </td>
+    </tr>`).join('');
+
+    container.innerHTML = `
+      <table class="data-table">
+        <thead><tr><th>Question</th><th>Answer</th><th>Category</th><th>Source</th><th>Classes</th><th>Expires</th><th>Actions</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `;
+  } catch(e) {
+    container.innerHTML = `<p style="color:var(--danger);">Error: ${e.message}</p>`;
+  }
+}
+
+let editingAutoFaqId = null;
+
+function editAutoFaqById(id) {
+  const f = (window._autoFaqs || []).find(x => x.id === id);
+  if (!f) { alert('FAQ not found'); return; }
+  editAutoFaq(id, f.question, f.answer, f.category || 'general', f.classes || '["all"]', f.expires_at || '');
+}
+
+function editAutoFaq(id, question, answer, category, classes, expires_at) {
+  editingAutoFaqId = id;
+  document.getElementById('autoFaqModalTitle').textContent = 'Edit Auto-Generated FAQ';
+  document.getElementById('autoFaqQuestion').value = question;
+  document.getElementById('autoFaqAnswer').value = answer;
+  document.getElementById('autoFaqCategory').value = category || 'general';
+  // Parse classes: could be JSON string like '["all"]' or '["5","6"]'
+  let classesStr = 'all';
+  try {
+    const parsed = JSON.parse(classes);
+    classesStr = Array.isArray(parsed) ? parsed.join(', ') : classes;
+  } catch(e) {
+    classesStr = classes || 'all';
+  }
+  document.getElementById('autoFaqClasses').value = classesStr;
+  document.getElementById('autoFaqExpires').value = expires_at || '';
+  document.getElementById('autoFaqModal').classList.add('show');
+}
+
+function closeAutoFaqModal() {
+  document.getElementById('autoFaqModal').classList.remove('show');
+  editingAutoFaqId = null;
+}
+
+async function saveAutoFaq() {
+  const question = document.getElementById('autoFaqQuestion').value.trim();
+  const answer = document.getElementById('autoFaqAnswer').value.trim();
+  const category = document.getElementById('autoFaqCategory').value;
+  const classesRaw = document.getElementById('autoFaqClasses').value.trim();
+  const expiresAt = document.getElementById('autoFaqExpires').value;
+
+  if (!question || !answer) { alert('Please fill in both question and answer.'); return; }
+
+  // Convert classes input to JSON array string
+  let classesArr;
+  if (classesRaw.toLowerCase() === 'all' || classesRaw === '') {
+    classesArr = '["all"]';
+  } else {
+    const parts = classesRaw.split(',').map(s => s.trim()).filter(Boolean);
+    classesArr = JSON.stringify(parts);
+  }
+
+  try {
+    await api(`/admin/auto-faqs/${editingAutoFaqId}`, {
+      method: 'PUT',
+      body: JSON.stringify({ question, answer, category, classes: classesArr, expires_at: expiresAt || "" })
+    });
+    closeAutoFaqModal();
+    loadAutoFaqs();
+  } catch(e) {
+    alert('Error: ' + e.message);
+  }
+}
+
+async function deleteAutoFaq(id) {
+  if (!confirm('Delete this auto-generated FAQ?')) return;
+  try {
+    await api(`/admin/auto-faqs/${id}`, { method: 'DELETE' });
+    loadAutoFaqs();
+  } catch(e) {
+    alert('Error: ' + e.message);
+  }
+}
+
+// ─── Analytics ────────────────────────────────────────────────
+async function renderAnalytics(el) {
+  el.innerHTML = '<p style="color:#999;">Loading analytics...</p>';
+  try {
+    const [stats, topQ, tokenData, topUsers] = await Promise.all([
+      api(`/admin/analytics/${schoolId}?days=30`),
+      api(`/admin/analytics/${schoolId}/top-questions?limit=10`),
+      api(`/admin/analytics/${schoolId}/tokens`),
+      api(`/admin/analytics/${schoolId}/top-users?limit=5&days=30`)
+    ]);
+    
+    let topRows = '';
+    (topQ.top_questions || []).forEach((q, i) => {
+      topRows += `<tr>
+        <td>${i+1}</td>
+        <td>${escHtml(q.question)}</td>
+        <td><strong>${q.hit_count}</strong></td>
+        <td><span class="badge ${q.is_admin_managed ? 'badge-blue' : 'badge-gray'}">${q.is_admin_managed ? 'Cached' : 'Auto'}</span></td>
+      </tr>`;
+    });
+    
+    let userRows = '';
+    (topUsers.top_users || []).forEach((u, i) => {
+      userRows += `<tr>
+        <td>${i+1}</td>
+        <td style="font-family:monospace;font-size:12px;">${escHtml(u.session_id || 'unknown')}</td>
+        <td><strong>${u.query_count}</strong></td>
+        <td>${(u.total_tokens || 0).toLocaleString()}</td>
+      </tr>`;
+    });
+    if (!userRows) userRows = '<tr><td colspan="4" style="text-align:center;padding:20px;color:#999;">No user data yet.</td></tr>';
+
+    if (!topRows) topRows = '<tr><td colspan="4" style="text-align:center;padding:30px;color:#999;">No data yet. Questions will appear here once parents start chatting.</td></tr>';
+    
+    el.innerHTML = `
+      <h2 style="margin-bottom:20px;">Analytics (Last 30 days)</h2>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="label">Total Questions</div>
+          <div class="value">${stats.conversations?.total_queries || 0}</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Unique Sessions</div>
+          <div class="value">${stats.conversations?.unique_sessions || 0}</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Avg Confidence</div>
+          <div class="value">${((stats.conversations?.avg_confidence || 0) * 100).toFixed(0)}%</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Total Tokens Used</div>
+          <div class="value">${(tokenData.total_tokens || 0).toLocaleString()}</div>
+          <div class="sub">Prompt: ${(tokenData.prompt_tokens || 0).toLocaleString()} • Response: ${(tokenData.completion_tokens || 0).toLocaleString()}</div>
+        </div>
+      </div>
+
+      <div class="section-header"><h2>🏆 Top 5 Most Active Users (30 days)</h2></div>
+      <table class="data-table">
+        <thead><tr><th>#</th><th>Session ID</th><th>Questions</th><th>Tokens Used</th></tr></thead>
+        <tbody>${userRows}</tbody>
+      </table>
+
+      <div class="section-header"><h2>Most Asked Questions</h2></div>
+      <table class="data-table">
+        <thead><tr><th>#</th><th>Question</th><th>Times Asked</th><th>Status</th></tr></thead>
+        <tbody>${topRows}</tbody>
+      </table>
+    `;
+    renderTrendsChart(el);
+  } catch(e) {
+    el.innerHTML = `<div class="empty-state"><div class="icon">⚠️</div><p>Error: ${e.message}</p></div>`;
+  }
+}
+
+// ─── Documents ────────────────────────────────────────────────
+async function renderDocuments(el) {
+  el.innerHTML = '<p style="color:#999;">Loading documents...</p>';
+  try {
+    const data = await api(`/documents/${schoolId}`);
+    const docs = data.documents || [];
+    
+    let rows = '';
+    docs.forEach(d => {
+      rows += `<tr>
+        <td>📄 ${escHtml(d.filename)}</td>
+        <td>${d.category || 'general'}</td>
+        <td>${d.chunks} chunks</td>
+        <td>${d.ingested_at?.substring(0, 10) || '-'}</td>
+      </tr>`;
+    });
+    
+    if (!rows) rows = '<tr><td colspan="4" style="text-align:center;padding:40px;color:#999;">No documents ingested yet. Drop PDF/DOCX files into the school docs folder.</td></tr>';
+    
+    el.innerHTML = `
+      <div class="section-header">
+        <h2>Documents <span style="font-size:13px;color:#999;font-weight:400;">(${docs.length})</span></h2>
+        <button class="btn btn-primary btn-sm" onclick="rescan()">🔄 Rescan Folder</button>
+      </div>
+      <p style="font-size:13px;color:#666;margin-bottom:16px;">
+        Documents are automatically ingested from the school's folder. This is a read-only view showing what the chatbot knows about.
+      </p>
+      <table class="data-table">
+        <thead><tr><th>Filename</th><th>Category</th><th>Chunks</th><th>Ingested</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `;
+  } catch(e) {
+    el.innerHTML = `<div class="empty-state"><div class="icon">⚠️</div><p>Error: ${e.message}</p></div>`;
+  }
+}
+
+async function rescan() {
+  try {
+    await api(`/rescan/${schoolId}`, { method: 'POST' });
+    alert('Rescan complete! Documents updated.');
+    navigateTo('documents');
+  } catch(e) {
+    alert('Error: ' + e.message);
+  }
+}
+
+// ─── Audit Log ────────────────────────────────────────────────
+async function renderAudit(el) {
+  el.innerHTML = '<p style="color:#999;">Loading audit log...</p>';
+  try {
+    const data = await api(`/admin/audit/${schoolId}?limit=50`);
+    const entries = data.entries || [];
+    
+    let rows = '';
+    entries.forEach(e => {
+      rows += `<tr>
+        <td style="font-size:11px;white-space:nowrap;">${e.timestamp?.substring(0, 16) || '-'}</td>
+        <td style="max-width:250px;">${escHtml(e.question || '')}</td>
+        <td style="max-width:300px;color:#555;font-size:12px;">${escHtml(e.answer_preview || '')}</td>
+        <td>${e.confidence ? (e.confidence * 100).toFixed(0) + '%' : '-'}</td>
+      </tr>`;
+    });
+    
+    if (!rows) rows = '<tr><td colspan="4" style="text-align:center;padding:40px;color:#999;">No chat history yet.</td></tr>';
+    
+    el.innerHTML = `
+      <div class="section-header">
+        <h2>Audit Log</h2>
+      </div>
+      <p style="font-size:13px;color:#666;margin-bottom:16px;">
+        Every question asked by parents is logged here. Use this to understand what parents need help with.
+      </p>
+      <table class="data-table">
+        <thead><tr><th>Time</th><th>Question</th><th>Answer (preview)</th><th>Confidence</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `;
+  } catch(e) {
+    el.innerHTML = `<div class="empty-state"><div class="icon">⚠️</div><p>Error: ${e.message}</p></div>`;
+  }
+}
+
+// ─── Settings ─────────────────────────────────────────────────
+async function renderSettings(el) {
+  // Load email settings
+  let emailCfg = { enabled: false, smtp_host: '', smtp_port: 587, smtp_user: '', sender_email: '', recipient_emails: [] };
+  try {
+    emailCfg = await api('/admin/settings/email');
+  } catch(e) {}
+
+  el.innerHTML = `
+    <h2 style="margin-bottom:20px;">Settings</h2>
+    <div style="background:var(--card);border-radius:12px;padding:24px;border:1px solid var(--border);max-width:500px;">
+      <div class="form-group">
+        <label>School ID</label>
+        <input type="text" value="${schoolId}" disabled style="background:#f1f5f9;">
+      </div>
+      <div class="form-group">
+        <label>Cache Management</label>
+        <p style="font-size:12px;color:#666;margin-bottom:8px;">Clear automatically cached answers. Admin FAQs will not be affected.</p>
+        <button class="btn btn-danger btn-sm" onclick="clearCache()">Clear Auto-Cache</button>
+      </div>
+    </div>
+
+    <h2 style="margin:32px 0 20px;">📧 Email Alerts (Unanswered Questions)</h2>
+    <div style="background:var(--card);border-radius:12px;padding:24px;border:1px solid var(--border);max-width:500px;">
+      <p style="font-size:13px;color:#666;margin-bottom:16px;">
+        When a parent asks a question the chatbot can't answer, an email alert is sent to the configured recipients.
+      </p>
+      <div class="form-group">
+        <label>Enable Email Alerts</label>
+        <select id="emailEnabled">
+          <option value="true" ${emailCfg.enabled ? 'selected' : ''}>Enabled</option>
+          <option value="false" ${!emailCfg.enabled ? 'selected' : ''}>Disabled</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>SMTP Host</label>
+        <input type="text" id="emailSmtpHost" value="${emailCfg.smtp_host || ''}" placeholder="smtp.gmail.com">
+      </div>
+      <div class="form-group">
+        <label>SMTP Port</label>
+        <input type="number" id="emailSmtpPort" value="${emailCfg.smtp_port || 587}" placeholder="587">
+      </div>
+      <div class="form-group">
+        <label>SMTP Username (login email)</label>
+        <input type="text" id="emailSmtpUser" value="${emailCfg.smtp_user || ''}" placeholder="your-email@gmail.com">
+      </div>
+      <div class="form-group">
+        <label>SMTP Password (app password)</label>
+        <input type="password" id="emailSmtpPass" value="" placeholder="Leave blank to keep existing">
+      </div>
+      <div class="form-group">
+        <label>Sender Email (From)</label>
+        <input type="text" id="emailSender" value="${emailCfg.sender_email || ''}" placeholder="chatbot@chaloschools.in">
+      </div>
+      <div class="form-group">
+        <label>Recipient Emails (comma-separated)</label>
+        <input type="text" id="emailRecipients" value="${(emailCfg.recipient_emails || []).join(', ')}" placeholder="admin@school.com, principal@school.com">
+      </div>
+      <button class="btn btn-primary" onclick="saveEmailSettings()">Save Email Settings</button>
+    </div>
+  `;
+}
+
+async function clearCache() {
+  if (!confirm('Clear all automatically cached answers? Admin FAQs will be kept.')) return;
+  try {
+    const res = await api(`/admin/faq/${schoolId}/clear-cache`, { method: 'POST' });
+    alert(`Cleared ${res.cleared_count} auto-cached entries.`);
+  } catch(e) {
+    alert('Error: ' + e.message);
+  }
+}
+
+// ─── FAQ Excel Export/Import ────────────────────────────────────────
+function exportFaqs() {
+  const url = `${API_URL}/admin/faq/${schoolId}/export`;
+  // Use a hidden link with auth header workaround (download via fetch)
+  fetch(url, { headers: { 'X-API-Key': apiKey } })
+    .then(res => {
+      if (!res.ok) throw new Error('Export failed');
+      return res.blob();
+    })
+    .then(blob => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `faqs_${schoolId}.xlsx`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    })
+    .catch(e => alert('Export error: ' + e.message));
+}
+
+async function importFaqs(input) {
+  const file = input.files[0];
+  if (!file) return;
+
+  const formData = new FormData();
+  formData.append('file', file);
+
+  try {
+    const res = await fetch(`${API_URL}/admin/faq/${schoolId}/import`, {
+      method: 'POST',
+      headers: { 'X-API-Key': apiKey },
+      body: formData
+    });
+    if (!res.ok) { const err = await res.json(); throw new Error(err.detail || 'Import failed'); }
+    const data = await res.json();
+    alert(`Import complete!\n✅ Imported: ${data.imported}\n⏭ Skipped: ${data.skipped}`);
+    navigateTo('faqs');
+  } catch(e) {
+    alert('Import error: ' + e.message);
+  }
+  input.value = ''; // Reset file input
+}
+
+// ─── Email Settings ─────────────────────────────────────────────────
+async function saveEmailSettings() {
+  const payload = {
+    enabled: document.getElementById('emailEnabled').value === 'true',
+    smtp_host: document.getElementById('emailSmtpHost').value.trim(),
+    smtp_port: parseInt(document.getElementById('emailSmtpPort').value) || 587,
+    smtp_user: document.getElementById('emailSmtpUser').value.trim(),
+    smtp_password: document.getElementById('emailSmtpPass').value.trim(),
+    sender_email: document.getElementById('emailSender').value.trim(),
+    recipient_emails: document.getElementById('emailRecipients').value.split(',').map(e => e.trim()).filter(Boolean),
+  };
+
+  try {
+    await api('/admin/settings/email', { method: 'POST', body: JSON.stringify(payload) });
+    alert('Email settings saved! ✅');
+  } catch(e) {
+    alert('Error: ' + e.message);
+  }
+}
+
+// ─── Utilities ────────────────────────────────────────────────
+function escHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str || '';
+  return div.innerHTML;
+}
+
+
+// ─── Feedback ─────────────────────────────────────────────────
+async function renderFeedback(el) {
+  el.innerHTML = '<p style="color:#999;">Loading feedback...</p>';
+  try {
+    const data = await api(`/admin/feedback/${schoolId}?limit=50`);
+    const entries = data.entries || [];
+    const stats = data.stats || {};
+
+    let rows = '';
+    if (entries.length === 0) {
+      rows = '<tr><td colspan="5" style="color:#999;text-align:center;">No feedback yet. Parents can give thumbs up/down on chatbot answers.</td></tr>';
+    } else {
+      rows = entries.map(e => `<tr>
+        <td style="max-width:200px;">${escHtml(e.question || '').substring(0, 80)}</td>
+        <td style="max-width:200px;color:#555;">${escHtml(e.answer || '').substring(0, 60)}...</td>
+        <td>${e.rating === 1 ? '<span class="badge" style="background:#dcfce7;color:#16a34a;">👍 Helpful</span>' : '<span class="badge" style="background:#fee2e2;color:#dc2626;">👎 Not helpful</span>'}</td>
+        <td style="font-size:11px;color:#999;">${e.comment || ''}</td>
+        <td style="font-size:11px;color:#999;">${new Date(e.created_at * 1000).toLocaleString()}</td>
+      </tr>`).join('');
+    }
+
+    el.innerHTML = `
+      <h2>👍 Parent Feedback</h2>
+      <div class="stats-grid" style="margin-bottom:24px;">
+        <div class="stat-card">
+          <div class="label">Total Feedback</div>
+          <div class="value">${stats.total || 0}</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Satisfaction</div>
+          <div class="value">${stats.satisfaction_pct || 0}%</div>
+          <div class="sub">${stats.thumbs_up || 0} 👍 / ${stats.thumbs_down || 0} 👎</div>
+        </div>
+      </div>
+      <table class="data-table">
+        <thead><tr><th>Question</th><th>Answer</th><th>Rating</th><th>Comment</th><th>Time</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `;
+  } catch(e) {
+    el.innerHTML = `<div class="empty-state"><div class="icon">⚠️</div><p>Error: ${e.message}</p></div>`;
+  }
+}
+
+// ─── Enhanced Analytics (trends, peak hours, satisfaction) ─────
+async function renderTrendsChart(container) {
+  try {
+    const [trendsData, peakData, satData] = await Promise.all([
+      api(`/admin/analytics/${schoolId}/trends?days=30`),
+      api(`/admin/analytics/${schoolId}/peak-hours?days=30`),
+      api(`/admin/analytics/${schoolId}/satisfaction`)
+    ]);
+
+    const trends = trendsData.trends || [];
+    const hours = peakData.hours || [];
+    const sat = satData.stats || {};
+
+    // Trends bar chart
+    const maxCount = Math.max(...trends.map(t => t.count), 1);
+    let trendBars = trends.slice(-14).map(t => {
+      const pct = (t.count / maxCount) * 100;
+      const day = t.date.slice(5); // MM-DD
+      return `<div style="display:flex;flex-direction:column;align-items:center;flex:1;min-width:18px;">
+        <div style="width:100%;background:var(--primary);border-radius:3px;height:${Math.max(pct, 2)}px;max-height:80px;" title="${t.date}: ${t.count} queries"></div>
+        <span style="font-size:9px;color:#999;margin-top:2px;">${day}</span>
+      </div>`;
+    }).join('');
+
+    // Peak hours
+    const maxHour = Math.max(...hours.map(h => h.count), 1);
+    let hourBars = hours.map(h => {
+      const pct = (h.count / maxHour) * 100;
+      return `<div style="display:flex;flex-direction:column;align-items:center;flex:1;min-width:10px;">
+        <div style="width:80%;background:var(--primary-light);border-radius:2px;height:${Math.max(pct * 0.5, 1)}px;max-height:50px;" title="${h.hour}:00 — ${h.count} queries"></div>
+        <span style="font-size:8px;color:#999;">${h.hour}</span>
+      </div>`;
+    }).join('');
+
+    container.innerHTML += `
+      <div class="section" style="margin-top:24px;">
+        <h2>📈 Query Trends (Last 14 days)</h2>
+        <div style="display:flex;align-items:flex-end;gap:2px;height:100px;padding:10px 0;border-bottom:1px solid var(--border);">${trendBars || '<span style="color:#999;">No data yet</span>'}</div>
+      </div>
+      <div class="section" style="margin-top:24px;">
+        <h2>🕐 Peak Hours</h2>
+        <div style="display:flex;align-items:flex-end;gap:1px;height:70px;padding:10px 0;border-bottom:1px solid var(--border);">${hourBars || '<span style="color:#999;">No data yet</span>'}</div>
+      </div>
+      <div class="section" style="margin-top:24px;">
+        <h2>😊 Satisfaction</h2>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="label">Satisfaction Rate</div><div class="value">${sat.satisfaction_pct || 0}%</div></div>
+          <div class="stat-card"><div class="label">👍 Helpful</div><div class="value">${sat.thumbs_up || 0}</div></div>
+          <div class="stat-card"><div class="label">👎 Not Helpful</div><div class="value">${sat.thumbs_down || 0}</div></div>
+          <div class="stat-card"><div class="label">Total Responses</div><div class="value">${sat.total || 0}</div></div>
+        </div>
+      </div>
+    `;
+  } catch(e) {
+    container.innerHTML += `<p style="color:var(--danger);margin-top:16px;">Could not load trends: ${e.message}</p>`;
+  }
+}
+
+// ─── Init ─────────────────────────────────────────────────────
+(function init() {
+  loadSchools();
+  // Check if already logged in
+  const savedKey = localStorage.getItem('chatbot_admin_key');
+  const savedSchool = localStorage.getItem('chatbot_admin_school');
+  if (savedKey && savedSchool) {
+    apiKey = savedKey;
+    schoolId = savedSchool;
+    showApp();
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+[Unit]
+Description=Chalo Schools RAG Chatbot (FastAPI)
+After=network.target
+Wants=llm-server.service embedding-server.service
+
+[Service]
+Type=simple
+User=chalo
+Group=chalo
+WorkingDirectory=/opt/rag-service
+ExecStart=/opt/rag-service/venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 4
+Restart=always
+RestartSec=5
+Environment=PYTHONUNBUFFERED=1
+
+# Security hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/rag-service/data /opt/rag-service/logs /opt/school-docs
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

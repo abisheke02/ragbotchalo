@@ -1,0 +1,25 @@
+[Unit]
+Description=Chalo Schools LLM Server (llama.cpp — Gemma 4 E4B)
+After=network.target
+
+[Service]
+Type=simple
+User=chalo
+Group=chalo
+WorkingDirectory=/opt/rag-service
+ExecStart=/opt/rag-service/llama-server \
+    -m /opt/rag-service/models/gemma-4-e4b-it-qat-q4_0.gguf \
+    --host 127.0.0.1 \
+    --port 11435 \
+    -c 4096 \
+    -ngl 0 \
+    --threads 8
+Restart=always
+RestartSec=10
+
+# Resource limits
+LimitNOFILE=65536
+MemoryMax=8G
+
+[Install]
+WantedBy=multi-user.target

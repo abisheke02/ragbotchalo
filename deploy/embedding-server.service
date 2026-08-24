@@ -1,0 +1,25 @@
+[Unit]
+Description=Chalo Schools Embedding Server (llama.cpp)
+After=network.target
+
+[Service]
+Type=simple
+User=chalo
+Group=chalo
+WorkingDirectory=/opt/rag-service
+ExecStart=/opt/rag-service/llama-server \
+    -m /opt/rag-service/models/nomic-embed-text-v1.5.Q8_0.gguf \
+    --host 127.0.0.1 \
+    --port 8080 \
+    --embedding \
+    -c 2048 \
+    -ngl 0 \
+    --threads 4
+Restart=always
+RestartSec=10
+
+LimitNOFILE=65536
+MemoryMax=4G
+
+[Install]
+WantedBy=multi-user.target
